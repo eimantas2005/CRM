@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini CRM</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 24px;
+    }
+    form {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 8px;
+    }
+    h1 { margin-top: 0; font-size: 22px; }
+    label { display: block; margin-bottom: 4px; font-size: 14px; }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 4px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .laukas { margin-bottom: 12px; }
+    .klaida { color: #c0392b; font-size: 13px; min-height: 16px; }
+    .kontaktas {
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .eilute {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    #prideti { background: #e8eef5; margin-bottom: 16px; }
+    #salinti { background: #f8d7da; }
+    button[type="submit"] { background: #2c6bed; color: #fff; }
+    .zinute { margin-top: 12px; color: #1e7a3a; }
+  </style>
+</head>
+<body>
+  <form id="forma">
+    <h1>Mini CRM – įmonės registracija</h1>
+
+    <div class="laukas">
+      <label for="pavadinimas">Įmonės pavadinimas *</label>
+      <input id="pavadinimas" name="pavadinimas">
+      <div class="klaida" data-klaida="pavadinimas"></div>
+    </div>
+
+    <div class="laukas">
+      <label for="kodas">Įmonės kodas</label>
+      <input id="kodas" name="kodas">
+      <div class="klaida" data-klaida="kodas"></div>
+    </div>
+
+    <div class="laukas">
+      <label for="pvm">PVM registracijos kodas</label>
+      <input id="pvm" name="pvm" placeholder="123456789 arba LT123456789">
+      <div class="klaida" data-klaida="pvm"></div>
+    </div>
+
+    <div class="laukas">
+      <label for="adresas">Adresas</label>
+      <input id="adresas" name="adresas">
+    </div>
+
+    <div class="laukas">
+      <label for="pastas">El. pašto adresas *</label>
+      <input id="pastas" name="pastas" placeholder="vardas@imone.lt">
+      <div class="klaida" data-klaida="pastas"></div>
+    </div>
+
+    <div class="laukas">
+      <label for="telefonas">Telefonas</label>
+      <input id="telefonas" name="telefonas" placeholder="+37065312345">
+      <div class="klaida" data-klaida="telefonas"></div>
+    </div>
+
+    <h2>Kontaktai</h2>
+    <div id="kontaktai"></div>
+    <button type="button" id="prideti">Pridėti kontaktą</button>
+    <br>
+    <button type="submit">Registruotis</button>
+    <div class="zinute" id="zinute"></div>
+  </form>
+
+  <script>
+    const forma = document.getElementById("forma");
+    const kontaktai = document.getElementById("kontaktai");
+    let numeris = 0;
+
+    function pridetiKontakta() {
+      numeris++;
+      const blokas = document.createElement("div");
+      blokas.className = "kontaktas";
+      blokas.innerHTML = `
+        <div class="eilute">
+          <strong>Kontaktas ${numeris}</strong>
+          <button type="button" id="salinti">Šalinti</button>
+        </div>
+        <div class="laukas">
+          <label>Vardas</label>
+          <input name="vardas">
+        </div>
+        <div class="laukas">
+          <label>Pavardė</label>
+          <input name="pavarde">
+        </div>
+        <div class="laukas">
+          <label>Pareigos</label>
+          <input name="pareigos">
+        </div>
+        <div class="laukas">
+          <label>Telefono numeris</label>
+          <input name="kontaktoTelefonas" placeholder="+37065312345">
+        </div>
+      `;
+      blokas.querySelector("button").addEventListener("click", () => blokas.remove());
+      kontaktai.appendChild(blokas);
+    }
+
+    document.getElementById("prideti").addEventListener("click", pridetiKontakta);
+    pridetiKontakta();
+
+    function klaida(laukas, tekstas) {
+      document.querySelector(`[data-klaida="${laukas}"]`).textContent = tekstas;
+      return tekstas === "";
+    }
+
+    function validuoti() {
+      const pavadinimas = document.getElementById("pavadinimas").value.trim();
+      const kodas = document.getElementById("kodas").value.trim();
+      const pvm = document.getElementById("pvm").value.trim();
+      const pastas = document.getElementById("pastas").value.trim();
+      const telefonas = document.getElementById("telefonas").value.trim();
+
+      let gerai = true;
+
+      if (pavadinimas.length < 2 || pavadinimas.length > 30) {
+        klaida("pavadinimas", "Privalomas, nuo 2 iki 30 simbolių.");
+        gerai = false;
+      } else {
+        klaida("pavadinimas", "");
+      }
+
+      if (kodas !== "" && !/^\d+$/.test(kodas)) {
+        klaida("kodas", "Tik skaičiai.");
+        gerai = false;
+      } else {
+        klaida("kodas", "");
+      }
+
+      if (pvm !== "" && !/^(LT)?\d+$/i.test(pvm)) {
+        klaida("pvm", "Tik skaičiai arba LT ir skaičiai.");
+        gerai = false;
+      } else {
+        klaida("pvm", "");
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pastas)) {
+        klaida("pastas", "Įveskite teisingą el. pašto adresą.");
+        gerai = false;
+      } else {
+        klaida("pastas", "");
+      }
+
+      if (telefonas !== "" && !/^\+\d{9,11}$/.test(telefonas)) {
+        klaida("telefonas", "Formatas +37065312345, ilgis 10–12 simbolių.");
+        gerai = false;
+      } else {
+        klaida("telefonas", "");
+      }
+
+      return gerai;
+    }
+
+    forma.addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("zinute").textContent = "";
+
+      if (!validuoti()) return;
+
+      const kontaktaiDuomenys = [];
+      document.querySelectorAll(".kontaktas").forEach((blokas) => {
+        const vardas = blokas.querySelector('[name="vardas"]').value.trim();
+        const pavarde = blokas.querySelector('[name="pavarde"]').value.trim();
+        const pareigos = blokas.querySelector('[name="pareigos"]').value.trim();
+        const telefonoNumeris = blokas.querySelector('[name="kontaktoTelefonas"]').value.trim();
+
+        if (vardas || pavarde || pareigos || telefonoNumeris) {
+          kontaktaiDuomenys.push({ vardas, pavarde, pareigos, telefonoNumeris });
+        }
+      });
+
+      const duomenys = {
+        imonesPavadinimas: document.getElementById("pavadinimas").value.trim(),
+        imonesKodas: document.getElementById("kodas").value.trim(),
+        pvmRegistracijosKodas: document.getElementById("pvm").value.trim(),
+        adresas: document.getElementById("adresas").value.trim(),
+        elPastas: document.getElementById("pastas").value.trim(),
+        telefonas: document.getElementById("telefonas").value.trim(),
+        kontaktai: kontaktaiDuomenys
+      };
+
+      console.log(duomenys);
+
+      forma.reset();
+      kontaktai.innerHTML = "";
+      numeris = 0;
+      pridetiKontakta();
+      document.querySelectorAll(".klaida").forEach((el) => {
+        el.textContent = "";
+      });
+      document.getElementById("zinute").textContent = "Užsiregistruota";
+    });
+  </script>
+</body>
+</html>
